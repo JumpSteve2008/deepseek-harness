@@ -5,8 +5,9 @@
 
 import { HarnessError } from '@deepseek-ai/dsh-error'
 import { deepFreeze } from '@deepseek-ai/dsh-util-values'
-import { needsInheritedSeedMarker, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { CheckSessionLogResult, SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
+import { advanceEnvpackBindings, EMPTY_ENVPACK_BINDINGS, envpackBindingsOf, needsInheritedSeedMarker, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
+import type { CheckSessionLogResult, EnvpackSessionBindings, SessionEvent, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
+import type { EnvpackEnvironmentRef, WorkspaceRef } from '@deepseek-ai/dsh-envpack-spec'
 import { SESSION_DATA_READONLY, SESSION_DATA_SERVICE_UNAVAILABLE } from './data.ts'
 import type {
   ReadonlySessionData, SessionData, SessionDataService, SessionForkOptions, SessionStateEntry, SessionStateKeySelection,
@@ -25,6 +26,8 @@ import type {
 export class ReadonlyArraySessionData implements ReadonlySessionData {
   readonly header: SessionHeader
   readonly inheritedEventCount: SessionLogOffset
+  // ENV-FORK: Materialize env and workspace bindings solely from the append-only Session log.
+  #envpackBindings: EnvpackSessionBindings = EMPTY_ENVPACK_BINDINGS
   /** The `sessionData` service the data was constructed with. */
   readonly #service: SessionDataService
   /** Accepted events; `append` grows them only on writable instances. */
@@ -41,7 +44,18 @@ export class ReadonlyArraySessionData implements ReadonlySessionData {
     this.header = log.header
     this.inheritedEventCount = log.inheritedEventCount
     this.events = log.events
+    this.#envpackBindings = envpackBindingsOf(log.events)
     this.#service = service
+  }
+
+  /** Last attached envpack environment, or null for legacy or unattached Sessions. */
+  get env(): EnvpackEnvironmentRef | null {
+    return this.#envpackBindings.env
+  }
+
+  /** Last bound envpack workspace, or null for legacy or unbound Sessions. */
+  get workspace(): WorkspaceRef | null {
+    return this.#envpackBindings.workspace
   }
 
   /**
@@ -134,7 +148,11 @@ export class ReadonlyArraySessionData implements ReadonlySessionData {
     if (!this.writable) {
       throw new HarnessError(`session "${this.header.id}" data is read-only`, SESSION_DATA_READONLY)
     }
-    for (const event of events) this.events.push(event)
+    for (const event of events) {
+      this.events.push(event)
+      // ENV-FORK: Advance envpack bindings as each committed event enters the log.
+      this.#envpackBindings = advanceEnvpackBindings(this.#envpackBindings, event)
+    }
     this.eventsSnapshot = undefined
   }
 
@@ -167,6 +185,16 @@ class ReadonlySessionDataView implements ReadonlySessionData {
 
   get isEmpty(): boolean {
     return this.source.isEmpty
+  }
+
+  /** Forward the source data's log-derived envpack environment binding. */
+  get env(): EnvpackEnvironmentRef | null {
+    return this.source.env
+  }
+
+  /** Forward the source data's log-derived envpack workspace binding. */
+  get workspace(): WorkspaceRef | null {
+    return this.source.workspace
   }
 
   readEvents(fromSeq?: SessionLogOffset, toSeqExclusive?: SessionLogOffset): Promise<readonly SessionEvent[]> {

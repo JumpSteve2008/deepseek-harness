@@ -7,8 +7,10 @@
 import { Context, FiberState, Service } from '@deepseek-ai/cordis'
 import type { ZodType } from 'zod'
 import { HarnessError } from '@deepseek-ai/dsh-error'
-import { buildForkSeed, buildSessionHeader, SessionForkError, SessionLogOffset } from '@deepseek-ai/dsh-session'
-import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionId, SessionSeq, SessionSeqCursor } from '@deepseek-ai/dsh-session'
+import { buildForkSeed, buildSessionHeader, envpackBindingsOf, SessionForkError, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
+import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionId, SessionSeqCursor } from '@deepseek-ai/dsh-session'
+// ENV-FORK: Session data exposes envpack-owned binding types without redefining their fields.
+import type { EnvpackEnvironmentRef, WorkspaceRef } from '@deepseek-ai/dsh-envpack-spec'
 import { SessionStateRegistry, viewOf } from './state.ts'
 import type { StateEntry } from './state.ts'
 
@@ -166,6 +168,17 @@ export interface ReadonlySessionData {
   readonly seq: SessionLogOffset
   /** Whether the data holds no event, that is, {@link seq} is 0. */
   readonly isEmpty: boolean
+  // ENV-FORK: Optional envpack bindings default to no environment for legacy data and consumers.
+  /**
+   * Immutable environment attached to this Session's log, or null when no
+   * environment is attached. Absent/null preserves the legacy no-environment behavior.
+   */
+  readonly env?: EnvpackEnvironmentRef | null
+  /**
+   * Writable workspace bound by this Session's log, or null when unbound.
+   * Absent/null preserves the legacy no-environment behavior.
+   */
+  readonly workspace?: WorkspaceRef | null
   /** Events read from storage, excluding in-memory interrupted-turn closers; only data opened for reading has it. */
   readonly persistedEventCount?: SessionLogOffset
   /**
@@ -344,6 +357,30 @@ export function buildForkCreation(
     )
   }
   const endSeq = SessionLogOffset(at + 1)
+  const seed = buildForkSeed(events, at)
+  // ENV-FORK: A fork inherits the parent env/workspace bindings and records its own workspace lineage after the inherited cut.
+  const inherited = envpackBindingsOf(events.slice(0, endSeq))
+  const parentEnv = source.env
+  if (parentEnv !== null && parentEnv !== undefined
+    && (inherited.env === null || inherited.env.id !== parentEnv.id
+      || inherited.env.version !== parentEnv.version || inherited.env.digest !== parentEnv.digest)) {
+    const attached = events.findLast(event => event.type === 'env/attached')
+    if (attached?.type === 'env/attached') {
+      const atTime = Date.now()
+      const carried: SessionEvent<'env/attached'> = {
+        type: 'env/attached', seq: SessionSeq(seed.length), time: atTime,
+        data: { envId: attached.data.envId, version: attached.data.version, digest: attached.data.digest, mount: attached.data.mount, at: atTime },
+      }
+      seed.push(carried)
+    }
+  }
+  if (source.workspace !== null && source.workspace !== undefined) {
+    const bound: SessionEvent<'workspace/bound'> = {
+      type: 'workspace/bound', seq: SessionSeq(seed.length), time: Date.now(),
+      data: { workspaceId: source.workspace.id, parentEnv: source.workspace.environment, forkedFrom: source.workspace.id },
+    }
+    seed.push(bound)
+  }
   return {
     header: buildSessionHeader(childId, {
       ...(source.header.cwd === undefined ? {} : { cwd: source.header.cwd }),
@@ -351,7 +388,7 @@ export function buildForkCreation(
       isSeeded: true,
     }),
     options: {
-      seed: buildForkSeed(events, at),
+      seed,
       inheritedEventCount: endSeq,
       parentSource: { sessionId: source.header.id, endSeq },
     },

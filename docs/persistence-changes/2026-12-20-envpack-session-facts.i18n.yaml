@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-12-20-envpack-session-facts.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-12-20-envpack-session-facts.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-12-20-envpack-session-facts:
+  en: 29ccc1de548f59df
+  zh: 56ff576579c07e03
+/2026-12-20-envpack-session-facts/summary:
+  en: dbbdd4a191b91d73
+  zh: c4b55b3d39937817
+/2026-12-20-envpack-session-facts/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-12-20-envpack-session-facts/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-12-20-envpack-session-facts/compatibility:
+  en: d5766e342f6250ef
+  zh: 8771c523160bc262
+/2026-12-20-envpack-session-facts/verification:
+  en: 9c93f0c73015b637
+  zh: 13958d9211ee79fe
+/2026-12-20-envpack-session-facts/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

@@ -10,6 +10,8 @@ import type { Message } from '@deepseek-ai/dsh-llm'
 import { SESSION_FORMAT_VERSION, SessionLogOffset } from './types.ts'
 import type { SessionEvent, SessionHeader, SessionHeaderMeta, SessionId, SessionSeedEventState, SurfaceEventType } from './types.ts'
 import { validateSessionEventData } from './surface.ts'
+// ENV-FORK: Required envpack facts must not be promoted from historical unknown ignorable records with the same name.
+import { ENVPACK_REQUIRED_EVENT_TYPES } from './envpack.ts'
 
 /** Validate and freeze one detached creation header in place. */
 function validateSessionHeader(id: SessionId, input: unknown): SessionHeader {
@@ -120,6 +122,10 @@ function assertSessionEventEnvelope(value: unknown, index: number): asserts valu
     || event['data'] === undefined
     || (event['ignorable'] !== undefined && event['ignorable'] !== true)) {
     throw new Error(`seed event at index ${index} has an invalid event envelope`)
+  }
+  // ENV-FORK: Reject envpack core event names carrying the old unknown-ignorable marker; they are required facts.
+  if (event['ignorable'] === true && ENVPACK_REQUIRED_EVENT_TYPES.has(type)) {
+    throw new Error(`seed ${type} at index ${index} is a required envpack event and cannot be ignorable`)
   }
   validateSessionEventData(event as SessionEvent, `seed ${type} at index ${index}`)
   switch (type) {

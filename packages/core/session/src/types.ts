@@ -16,6 +16,8 @@ import type {
 } from '@deepseek-ai/dsh-llm'
 import type { TypertResource } from '@deepseek-ai/dsh-typert-protocol'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+// ENV-FORK: Consume envpack spec types as the sole source for session environment and workspace facts.
+import type { EnvpackEnvironmentRef, WorkspaceRef } from '@deepseek-ai/dsh-envpack-spec'
 import './retired-events.ts'
 
 export * from './surface.ts'
@@ -426,6 +428,63 @@ export interface SessionEventMap {
    * so tolerating concurrent writers needs a signal beyond the log.
    */
   'session/end-seed': { inherited?: true }
+  // ENV-FORK: Add log-only envpack attachment, readiness, per-turn version, and workspace binding facts.
+  /**
+   * Binds this Session to an immutable environment release before use. The
+   * reference fields are owned by envpack's `EnvpackEnvironmentRef`; `mount` is
+   * the read-only mount location and `at` is the attachment time in Unix epoch
+   * milliseconds. Reattachment is recorded by appending, never by editing.
+   */
+  'env/attached': {
+    /** Environment identifier from the pinned release. */
+    envId: EnvpackEnvironmentRef['id']
+    /** Exact released environment version. */
+    version: EnvpackEnvironmentRef['version']
+    /** Content digest fixing that release. */
+    digest: EnvpackEnvironmentRef['digest']
+    /** Read-only mount location used by this Session. */
+    mount: string
+    /** Unix epoch milliseconds when the environment was attached. */
+    at: number
+  }
+  /**
+   * Records that the attached environment's offline doctor check passed for
+   * `digest`. `doctor` is the retained deterministic doctor result text and
+   * `at` is completion time in Unix epoch milliseconds.
+   */
+  'env/ready': {
+    /** Digest whose doctor check completed. */
+    digest: EnvpackEnvironmentRef['digest']
+    /** Deterministic doctor result text for the ready environment. */
+    doctor: string
+    /** Unix epoch milliseconds when readiness was established. */
+    at: number
+  }
+  /**
+   * Audit record for one turn: `turn` read the environment release identified
+   * by `envId` at `digest`. It is log-only and does not alter earlier events.
+   */
+  'env/version': {
+    /** Environment identifier that supplied the turn. */
+    envId: EnvpackEnvironmentRef['id']
+    /** Digest of the version actually read by the turn. */
+    digest: EnvpackEnvironmentRef['digest']
+    /** Turn number from the enclosing `turn/start` / `turn/end` range. */
+    turn: number
+  }
+  /**
+   * Binds this Session to its writable persistent envpack workspace.
+   * `parentEnv` is the complete immutable environment reference; `forkedFrom`
+   * names the parent workspace only on a child created by forking a Session.
+   */
+  'workspace/bound': {
+    /** envpack workspace identifier from `WorkspaceRef.id`. */
+    workspaceId: WorkspaceRef['id']
+    /** Exact environment from which the workspace was derived. */
+    parentEnv: EnvpackEnvironmentRef
+    /** Parent workspace identifier when this binding records a fork. */
+    forkedFrom?: WorkspaceRef['id']
+  }
 }
 
 /** The appendable event-type keys of {@link SessionEventMap}, plugin-merged extensions included. */

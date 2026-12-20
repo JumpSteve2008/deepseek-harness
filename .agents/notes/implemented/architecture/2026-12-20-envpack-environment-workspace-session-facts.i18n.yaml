@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-12-20-envpack-environment-workspace-session-facts.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-12-20-envpack-environment-workspace-session-facts.md
+/agent-note-envpack-environment-and-workspace-bindings-are-session-facts:
+  en: 497d5504d1d7e565
+  zh: 04ec205e657b3cbc
+/agent-note-envpack-environment-and-workspace-bindings-are-session-facts/problem:
+  en: 93efdc56304a7fdf
+  zh: e401031d89a493c0
+/agent-note-envpack-environment-and-workspace-bindings-are-session-facts/decision:
+  en: 894f51885ab42d4a
+  zh: 3af145635a90e516
+/agent-note-envpack-environment-and-workspace-bindings-are-session-facts/alternatives-considered:
+  en: 8477c26f3e466021
+  zh: ee127d8c619291de
+/agent-note-envpack-environment-and-workspace-bindings-are-session-facts/consequences:
+  en: 8a983e3c463d79b7
+  zh: ffb19fc5744cf1a9

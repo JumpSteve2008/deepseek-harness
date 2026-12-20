@@ -19,6 +19,7 @@
  * composition-dependent. The rationale is in
  * `.agents/notes/implemented/architecture/2026-08-30-retain-ignorable-external-session-events.md`.
  */
+// ENV-FORK: Register the four required envpack log-only events in this build's known vocabulary.
 export const KNOWN_SESSION_EVENT_TYPES: ReadonlySet<string> = new Set([
   'action-cards/decision',
   'agent-preset/selected',
@@ -36,6 +37,9 @@ export const KNOWN_SESSION_EVENT_TYPES: ReadonlySet<string> = new Set([
   'compaction/summary',
   'deliverables/presented',
   'developer/message',
+  'env/attached',
+  'env/ready',
+  'env/version',
   'feedback/message-delete',
   'feedback/message-put',
   'feedback/record',
@@ -84,6 +88,7 @@ export const KNOWN_SESSION_EVENT_TYPES: ReadonlySet<string> = new Set([
   'web/deepseek-search-llm-request',
   'working-directory/change',
   'workspace-root/change',
+  'workspace/bound',
   'workspace/changes',
 ])
 

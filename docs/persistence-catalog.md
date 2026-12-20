@@ -38,6 +38,9 @@ The [format references](persistence-changes/historical-formats/README.md) cover 
 | `event:compaction/summary` | event | `e2f9a41e0989f54ed8cee80f8db2bcf9d60a5c810dc9d45b83fa050b9dce7602` | [`{ type: "compaction/summary" }`](#persistence-type-sha256-e2f9a41e0989f54ed8cee80f8db2bcf9d60a5c810dc9d45b83fa050b9dce7602) |
 | `event:deliverables/presented` | event | `13d3d180f977bf78081d487ffa0ecb75857349bcab29a5a3fb48189fca2a6176` | [`{ type: "deliverables/presented" }`](#persistence-type-sha256-13d3d180f977bf78081d487ffa0ecb75857349bcab29a5a3fb48189fca2a6176) |
 | `event:developer/message` | event | `25e87e1ff1fa7068e6cee2eeb4ad2ed7b11d3b3b6dd37995642069e7118c5905` | [`{ type: "developer/message" }`](#persistence-type-sha256-25e87e1ff1fa7068e6cee2eeb4ad2ed7b11d3b3b6dd37995642069e7118c5905) |
+| `event:env/attached` | event | `5c0c2d5f6ae4c05c2fa8ccdb1ef775f603d4cc60d963fdffd42c272134713a9f` | [`{ type: "env/attached" }`](#persistence-type-sha256-5c0c2d5f6ae4c05c2fa8ccdb1ef775f603d4cc60d963fdffd42c272134713a9f) |
+| `event:env/ready` | event | `64bfe1ee2f4d5b913dd5630b6a7883f4308c97c0b046636d3a2c500d42436e1a` | [`{ type: "env/ready" }`](#persistence-type-sha256-64bfe1ee2f4d5b913dd5630b6a7883f4308c97c0b046636d3a2c500d42436e1a) |
+| `event:env/version` | event | `ed7c572d554488a038c3d4db40e1be4dacc66a92377fe1a0338a8353989c4f4f` | [`{ type: "env/version" }`](#persistence-type-sha256-ed7c572d554488a038c3d4db40e1be4dacc66a92377fe1a0338a8353989c4f4f) |
 | `event:feedback/message-delete` | event | `3ee93b06f3a125850337602bcdf155d2538c43a5c944ec55b1b3c365152d6796` | [`{ type: "feedback/message-delete" }`](#persistence-type-sha256-3ee93b06f3a125850337602bcdf155d2538c43a5c944ec55b1b3c365152d6796) |
 | `event:feedback/message-put` | event | `b5086d249e8502e9ead1d39156bb8d559bde7951cac0f14ce150345b4e42a2bf` | [`{ type: "feedback/message-put" }`](#persistence-type-sha256-b5086d249e8502e9ead1d39156bb8d559bde7951cac0f14ce150345b4e42a2bf) |
 | `event:feedback/record` | event | `b54940ff095c17e874c5be03815f4c2145a256cf3a1d34dae4ab2f7769dfffe8` | [`{ type: "feedback/record" }`](#persistence-type-sha256-b54940ff095c17e874c5be03815f4c2145a256cf3a1d34dae4ab2f7769dfffe8) |
@@ -86,6 +89,7 @@ The [format references](persistence-changes/historical-formats/README.md) cover 
 | `event:web/deepseek-search-llm-request` | event | `0c556c9b9f2a96238a6b9bbb99e748206cbff2ed6203041c9571f04ae5802f52` | [`{ type: "web/deepseek-search-llm-request" }`](#persistence-type-sha256-0c556c9b9f2a96238a6b9bbb99e748206cbff2ed6203041c9571f04ae5802f52) |
 | `event:working-directory/change` | event | `124aa62078ca3311353b39cc3bf6c75da281338be6bbf672f8b361d828cddca3` | [`{ type: "working-directory/change" }`](#persistence-type-sha256-124aa62078ca3311353b39cc3bf6c75da281338be6bbf672f8b361d828cddca3) |
 | `event:workspace-root/change` | event | `69b86a5b3408653d362631ec0e491e4047e8021d15725144721be907e8c320c2` | [`{ type: "workspace-root/change" }`](#persistence-type-sha256-69b86a5b3408653d362631ec0e491e4047e8021d15725144721be907e8c320c2) |
+| `event:workspace/bound` | event | `4327b58f4b9c40c23557b93fa0a3228f9a9f2a13599a8b3d60c4ffa27f8a1af9` | [`{ type: "workspace/bound" }`](#persistence-type-sha256-4327b58f4b9c40c23557b93fa0a3228f9a9f2a13599a8b3d60c4ffa27f8a1af9) |
 | `event:workspace/changes` | event | `e308ccf867a5398e316e0af8cb6ce238a8d33a63b9b384c8250a686786285f72` | [`{ type: "workspace/changes" }`](#persistence-type-sha256-e308ccf867a5398e316e0af8cb6ce238a8d33a63b9b384c8250a686786285f72) |
 
 ## Event envelope
@@ -521,6 +525,78 @@ Source: [`packages/deliverables/tool-present/src/types.ts`](../packages/delivera
   message: DeveloperMessage
   /** Earlier request/header defining every tool addition; required exactly when additions are present. */
   headerSeq?: SessionSeq
+}
+```
+
+Source: [`packages/core/session/src/types.ts`](../packages/core/session/src/types.ts)
+
+### `env/*`
+
+<a id="envattached--log-only"></a>
+
+#### `env/attached` — log-only
+
+```ts persistence-catalog
+/**
+ * Binds this Session to an immutable environment release before use. The
+ * reference fields are owned by envpack's `EnvpackEnvironmentRef`; `mount` is
+ * the read-only mount location and `at` is the attachment time in Unix epoch
+ * milliseconds. Reattachment is recorded by appending, never by editing.
+ */
+'env/attached': {
+  /** Environment identifier from the pinned release. */
+  envId: EnvpackEnvironmentRef['id']
+  /** Exact released environment version. */
+  version: EnvpackEnvironmentRef['version']
+  /** Content digest fixing that release. */
+  digest: EnvpackEnvironmentRef['digest']
+  /** Read-only mount location used by this Session. */
+  mount: string
+  /** Unix epoch milliseconds when the environment was attached. */
+  at: number
+}
+```
+
+Source: [`packages/core/session/src/types.ts`](../packages/core/session/src/types.ts)
+
+<a id="envready--log-only"></a>
+
+#### `env/ready` — log-only
+
+```ts persistence-catalog
+/**
+ * Records that the attached environment's offline doctor check passed for
+ * `digest`. `doctor` is the retained deterministic doctor result text and
+ * `at` is completion time in Unix epoch milliseconds.
+ */
+'env/ready': {
+  /** Digest whose doctor check completed. */
+  digest: EnvpackEnvironmentRef['digest']
+  /** Deterministic doctor result text for the ready environment. */
+  doctor: string
+  /** Unix epoch milliseconds when readiness was established. */
+  at: number
+}
+```
+
+Source: [`packages/core/session/src/types.ts`](../packages/core/session/src/types.ts)
+
+<a id="envversion--log-only"></a>
+
+#### `env/version` — log-only
+
+```ts persistence-catalog
+/**
+ * Audit record for one turn: `turn` read the environment release identified
+ * by `envId` at `digest`. It is log-only and does not alter earlier events.
+ */
+'env/version': {
+  /** Environment identifier that supplied the turn. */
+  envId: EnvpackEnvironmentRef['id']
+  /** Digest of the version actually read by the turn. */
+  digest: EnvpackEnvironmentRef['digest']
+  /** Turn number from the enclosing `turn/start` / `turn/end` range. */
+  turn: number
 }
 ```
 
@@ -1361,6 +1437,28 @@ Source: [`packages/session/working-directory/src/index.ts`](../packages/session/
 
 ### `workspace/*`
 
+<a id="workspacebound--log-only"></a>
+
+#### `workspace/bound` — log-only
+
+```ts persistence-catalog
+/**
+ * Binds this Session to its writable persistent envpack workspace.
+ * `parentEnv` is the complete immutable environment reference; `forkedFrom`
+ * names the parent workspace only on a child created by forking a Session.
+ */
+'workspace/bound': {
+  /** envpack workspace identifier from `WorkspaceRef.id`. */
+  workspaceId: WorkspaceRef['id']
+  /** Exact environment from which the workspace was derived. */
+  parentEnv: EnvpackEnvironmentRef
+  /** Parent workspace identifier when this binding records a fork. */
+  forkedFrom?: WorkspaceRef['id']
+}
+```
+
+Source: [`packages/core/session/src/types.ts`](../packages/core/session/src/types.ts)
+
 <a id="workspacechanges--log-only"></a>
 
 #### `workspace/changes` — log-only
@@ -1889,6 +1987,30 @@ SHA-256: `23af3759678a30de1d11d946772da8c051c63caa67997c5da05d30d7a9fe8a97`
 SHA-256: `ad22a5ca5bbaab2e1440779cd3648e85ddfc6f73b5207394eda699555cf31430`
 
 `"edit"`
+
+<a id="persistence-type-sha256-3caa98b9839663c7a2a5c082b5e6e9a281d1899650393df405044b5d1e3c90a9"></a>
+
+### `"env/attached"`
+
+SHA-256: `3caa98b9839663c7a2a5c082b5e6e9a281d1899650393df405044b5d1e3c90a9`
+
+`"env/attached"`
+
+<a id="persistence-type-sha256-d3ea3c0b827f83e38cdc612b98a136f7b0a8445fe3e503d7a3846bdfc87d54f2"></a>
+
+### `"env/ready"`
+
+SHA-256: `d3ea3c0b827f83e38cdc612b98a136f7b0a8445fe3e503d7a3846bdfc87d54f2`
+
+`"env/ready"`
+
+<a id="persistence-type-sha256-f6c90f4d40ffa7b477324ff4cdd0ba3acbedcfcefa87022b4db0ca5ce857a029"></a>
+
+### `"env/version"`
+
+SHA-256: `f6c90f4d40ffa7b477324ff4cdd0ba3acbedcfcefa87022b4db0ca5ce857a029`
+
+`"env/version"`
 
 <a id="persistence-type-sha256-a2be0f0cb59f0d4a06557d45847d1938aced238baa77a6da416e590b8b958553"></a>
 
@@ -3248,6 +3370,14 @@ SHA-256: `a3edd1efd1fef21b72c55e213c8a8b24196b091abde2b89db52be0b2aaae3cfa`
 
 `"workspace-write"`
 
+<a id="persistence-type-sha256-1b0b6ee76b15472e24e39e93e60c48c8cabc66e4d84404ceca4fc9313b9a547e"></a>
+
+### `"workspace/bound"`
+
+SHA-256: `1b0b6ee76b15472e24e39e93e60c48c8cabc66e4d84404ceca4fc9313b9a547e`
+
+`"workspace/bound"`
+
 <a id="persistence-type-sha256-8e8155594e07812356b67d732196dda894b0f9c91a5969d51612cf490b0a016d"></a>
 
 ### `"workspace/changes"`
@@ -3653,6 +3783,24 @@ Sources: [`packages/llm/llm/src/message.ts`](../packages/llm/llm/src/message.ts)
 Source compatibility: `source` — `session-source-attribution` v1; `session.developer-message.source`; `kind`; `preserve`.
 
 Attribution-only additions: `action-cards`, `im`, `latest-reminder`, `tmux-context`, `user-question-reply`, `working-directory`.
+
+<a id="persistence-type-sha256-1fb9a53c10a6d20bcd6a679bf3378af823baba31e1149fc2c73a6d026903be32"></a>
+
+<a id="persistence-type-envpackenvironmentref"></a>
+
+<a id="persistence-type-packagesenvspecsrctypestsenvpackenvironmentref"></a>
+
+### `EnvpackEnvironmentRef`
+
+SHA-256: `1fb9a53c10a6d20bcd6a679bf3378af823baba31e1149fc2c73a6d026903be32`
+
+Sources: [`packages/env/spec/src/types.ts`](../packages/env/spec/src/types.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `digest` | required | `string` |
+| `id` | required | `string` |
+| `version` | required | `string` |
 
 <a id="persistence-type-sha256-9a930283b91d493d6347146f2475bb107294b379415ca02162354f46a64164f7"></a>
 
@@ -6141,6 +6289,36 @@ Sources: [`packages/core/session/src/types.ts`](../packages/core/session/src/typ
 | `step` | required | `number` |
 | `turn` | required | `number` |
 
+<a id="persistence-type-sha256-e5d5ba9f512dd5e218b00512f8c16f534e9ecc6234757737e8bfe73bec6453c8"></a>
+
+### `{ at, digest, doctor }`
+
+SHA-256: `e5d5ba9f512dd5e218b00512f8c16f534e9ecc6234757737e8bfe73bec6453c8`
+
+Sources: [`packages/core/session/src/types.ts`](../packages/core/session/src/types.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `at` | required | `number` |
+| `digest` | required | `string` |
+| `doctor` | required | `string` |
+
+<a id="persistence-type-sha256-87b389f8d21f8c9748c6bc2d05fe5895df08915a407af8a6106103ad0588f8e0"></a>
+
+### `{ at, digest, envId, mount, … }`
+
+SHA-256: `87b389f8d21f8c9748c6bc2d05fe5895df08915a407af8a6106103ad0588f8e0`
+
+Sources: [`packages/core/session/src/types.ts`](../packages/core/session/src/types.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `at` | required | `number` |
+| `digest` | required | `string` |
+| `envId` | required | `string` |
+| `mount` | required | `string` |
+| `version` | required | `string` |
+
 <a id="persistence-type-sha256-1528539c63db8b23506f0209a99ce77d8ad138adfbfcee3d4769b7382d93756c"></a>
 
 ### `{ callId, files, turn }`
@@ -6605,6 +6783,20 @@ Sources: [`packages/experimental/hook-protocol/src/types.ts`](../packages/experi
 | `point` | required | `string` |
 | `turn` | required | `number` |
 
+<a id="persistence-type-sha256-6dd16664e3d6a62084fb37bb773576fc35afaba33d32bf0f9894807cc575e9a4"></a>
+
+### `{ digest, envId, turn }`
+
+SHA-256: `6dd16664e3d6a62084fb37bb773576fc35afaba33d32bf0f9894807cc575e9a4`
+
+Sources: [`packages/core/session/src/types.ts`](../packages/core/session/src/types.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `digest` | required | `string` |
+| `envId` | required | `string` |
+| `turn` | required | `number` |
+
 <a id="persistence-type-sha256-0a92c5bdfa06c2e2615b777728f3aa95f408d43b9012e7b754568311251db623"></a>
 
 ### `{ displayName?, providerId, subjectId, tenantId }`
@@ -6713,6 +6905,20 @@ Sources: [`packages/llm/llm/src/types.ts`](../packages/llm/llm/src/types.ts)
 |---|---|---|
 | `failure` | required | [`LlmFailure`](#persistence-type-sha256-5f2117d1856a5ab43c28371faa978ebfaa48f8c7d734ea3fc94842210df83dca) |
 | `kind` | required | `"error"` |
+
+<a id="persistence-type-sha256-0d58fc4fe5822d6b5cb8dd7c1a5012bf38c6c5048fb0687abe9af1af2d10e12b"></a>
+
+### `{ forkedFrom?, parentEnv, workspaceId }`
+
+SHA-256: `0d58fc4fe5822d6b5cb8dd7c1a5012bf38c6c5048fb0687abe9af1af2d10e12b`
+
+Sources: [`packages/core/session/src/types.ts`](../packages/core/session/src/types.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `forkedFrom` | optional | `string` |
+| `parentEnv` | required | [`EnvpackEnvironmentRef`](#persistence-type-sha256-1fb9a53c10a6d20bcd6a679bf3378af823baba31e1149fc2c73a6d026903be32) |
+| `workspaceId` | required | `string` |
 
 <a id="persistence-type-sha256-ad0c38a0adb82a94c925456df41586d9b5f9202fca18593eae2213d4445b4585"></a>
 
@@ -9160,6 +9366,54 @@ Sources: [`packages/web/web-search-deepseek/src/provider.ts`](../packages/web/we
 |---|---|---|
 | `type` | required | `"disabled"` |
 
+<a id="persistence-type-sha256-5c0c2d5f6ae4c05c2fa8ccdb1ef775f603d4cc60d963fdffd42c272134713a9f"></a>
+
+<a id="persistence-type-eventenvattached"></a>
+
+### `{ type: "env/attached" }`
+
+SHA-256: `5c0c2d5f6ae4c05c2fa8ccdb1ef775f603d4cc60d963fdffd42c272134713a9f`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`{ at, digest, envId, mount, … }`](#persistence-type-sha256-87b389f8d21f8c9748c6bc2d05fe5895df08915a407af8a6106103ad0588f8e0) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"env/attached"` |
+
+<a id="persistence-type-sha256-64bfe1ee2f4d5b913dd5630b6a7883f4308c97c0b046636d3a2c500d42436e1a"></a>
+
+<a id="persistence-type-eventenvready"></a>
+
+### `{ type: "env/ready" }`
+
+SHA-256: `64bfe1ee2f4d5b913dd5630b6a7883f4308c97c0b046636d3a2c500d42436e1a`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`{ at, digest, doctor }`](#persistence-type-sha256-e5d5ba9f512dd5e218b00512f8c16f534e9ecc6234757737e8bfe73bec6453c8) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"env/ready"` |
+
+<a id="persistence-type-sha256-ed7c572d554488a038c3d4db40e1be4dacc66a92377fe1a0338a8353989c4f4f"></a>
+
+<a id="persistence-type-eventenvversion"></a>
+
+### `{ type: "env/version" }`
+
+SHA-256: `ed7c572d554488a038c3d4db40e1be4dacc66a92377fe1a0338a8353989c4f4f`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`{ digest, envId, turn }`](#persistence-type-sha256-6dd16664e3d6a62084fb37bb773576fc35afaba33d32bf0f9894807cc575e9a4) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"env/version"` |
+
 <a id="persistence-type-sha256-3ee93b06f3a125850337602bcdf155d2538c43a5c944ec55b1b3c365152d6796"></a>
 
 <a id="persistence-type-eventfeedbackmessage-delete"></a>
@@ -10068,6 +10322,22 @@ SHA-256: `69b86a5b3408653d362631ec0e491e4047e8021d15725144721be907e8c320c2`
 | `seq` | required | `number` |
 | `time` | required | `number` |
 | `type` | required | `"workspace-root/change"` |
+
+<a id="persistence-type-sha256-4327b58f4b9c40c23557b93fa0a3228f9a9f2a13599a8b3d60c4ffa27f8a1af9"></a>
+
+<a id="persistence-type-eventworkspacebound"></a>
+
+### `{ type: "workspace/bound" }`
+
+SHA-256: `4327b58f4b9c40c23557b93fa0a3228f9a9f2a13599a8b3d60c4ffa27f8a1af9`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`{ forkedFrom?, parentEnv, workspaceId }`](#persistence-type-sha256-0d58fc4fe5822d6b5cb8dd7c1a5012bf38c6c5048fb0687abe9af1af2d10e12b) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"workspace/bound"` |
 
 <a id="persistence-type-sha256-e308ccf867a5398e316e0af8cb6ce238a8d33a63b9b384c8250a686786285f72"></a>
 

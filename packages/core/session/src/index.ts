@@ -133,3 +133,6 @@ export function snapshotSessionEvent<T extends SessionEvent>(event: T): T {
 }
 
 export { decodeSeqRanges, encodeSeqRanges } from './seq-ranges.ts'
+// ENV-FORK: Export the pure envpack binding fold used by SessionData and environment projections.
+export { advanceEnvpackBindings, EMPTY_ENVPACK_BINDINGS, ENVPACK_REQUIRED_EVENT_TYPES, envpackBindingsOf } from './envpack.ts'
+export type { EnvpackSessionBindings } from './envpack.ts'

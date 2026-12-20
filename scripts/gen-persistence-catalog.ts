@@ -199,6 +199,8 @@ export function renderKnownEventTypes(events: AnnotatedLogEventEntry[]): string 
     ' * composition-dependent. The rationale is in',
     ' * `.agents/notes/implemented/architecture/2026-08-30-retain-ignorable-external-session-events.md`.',
     ' */',
+    // ENV-FORK: Keep the fork's required envpack vocabulary annotation across catalog regeneration.
+    ...(names.includes('env/attached') ? ['// ENV-FORK: Register the four required envpack log-only events in this build\'s known vocabulary.'] : []),
     'export const KNOWN_SESSION_EVENT_TYPES: ReadonlySet<string> = new Set([',
     ...names.map(name => `  '${name}',`),
     '])',

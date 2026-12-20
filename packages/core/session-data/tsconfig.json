@@ -19,6 +19,9 @@
     },
     {
       "path": "../session"
+    },
+    {
+      "path": "../../env/spec"
     }
   ]
 }

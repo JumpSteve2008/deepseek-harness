@@ -397,6 +397,17 @@ export class AgentLoop extends Service {
           detachSession = agent.ctx.sessions.enter(session)
           agent.ctx.sessions.announce(session)
           assertLive()
+          // ENV-FORK: A seeded fork inherits its envpack bindings through the prefix and records its own workspace lineage after the Session is writable.
+          const inheritedWorkspace = data.workspace
+          if (source === 'startup' && session.inheritedEventCount > 0
+            && inheritedWorkspace !== null && inheritedWorkspace !== undefined
+            && !session.ownEvents().some(event => event.type === 'workspace/bound' && event.data.forkedFrom === inheritedWorkspace.id)) {
+            session.append('workspace/bound', {
+              workspaceId: inheritedWorkspace.id,
+              parentEnv: inheritedWorkspace.environment,
+              forkedFrom: inheritedWorkspace.id,
+            })
+          }
           // Writes are open after announce; a fresh Session holds no interrupted claim.
           agent.inbox.restoreInterrupted()
           assertLive()
